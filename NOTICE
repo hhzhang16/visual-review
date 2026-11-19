@@ -1,0 +1,12 @@
+Visual review
+
+The visual-review skill and renderer originated in ai-dynamo/dynamo.
+The source skill credits Stefan Schimanski as its author.
+
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+Source copyright and Apache-2.0 license notices are preserved in the files.
+
+The renderer includes vendored Cytoscape.js, Dagre, and cytoscape-dagre.
+Their MIT license notices are preserved alongside the vendored files in:
+.agents/skills/visual-review/assets/vendor/

@@ -1,0 +1,9 @@
+diff --git a/retry.py b/retry.py
+--- a/retry.py
++++ b/retry.py
+@@ -1,4 +1,4 @@
+ def attempt(attempts, limit, send):
+-    if attempts >= limit:
++    if attempts > limit:
+         return None
+     return send()

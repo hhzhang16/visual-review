@@ -1,0 +1,108 @@
+{
+  "title": "Example review: retry budget",
+  "correctness_score": {
+    "base": 5,
+    "value": 1,
+    "summary": "The example introduces a retry-budget regression.",
+    "factors": [
+      {
+        "label": "Introduced P2 retry boundary",
+        "delta": -5
+      }
+    ]
+  },
+  "risk_score": {
+    "base": 10,
+    "value": 5,
+    "summary": "The boundary defect remains unresolved in this synthetic example.",
+    "factors": [
+      {
+        "label": "Unresolved retry boundary",
+        "delta": -5
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-retry-budget",
+      "severity": "P2",
+      "title": "Stop when the retry budget is exhausted",
+      "summary": "When attempts equals the limit, this condition allows another request. Could we stop at the limit and cover that boundary?",
+      "details": [
+        {
+          "label": "Trigger",
+          "items": [
+            "attempts and limit are both 3."
+          ]
+        },
+        {
+          "label": "Failure path",
+          "items": [
+            "The strict greater-than check returns false, so send() runs again."
+          ]
+        },
+        {
+          "label": "Impact",
+          "items": [
+            "The caller exceeds its configured attempt budget."
+          ]
+        }
+      ],
+      "suggested_fix": {
+        "summary": "Stop at the configured limit.",
+        "steps": [
+          "Use attempts >= limit before sending another request."
+        ],
+        "tests": [
+          "Cover attempts below, at, and above limit."
+        ]
+      },
+      "agent_prompt": "Correct the retry budget boundary in retry.py and test attempts below, at, and above the limit.",
+      "file": "retry.py",
+      "side": "new",
+      "line": 2,
+      "involves_api_objects": false
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "diagram-information-flow",
+      "type": "component",
+      "primary": true,
+      "finding_ids": [],
+      "title": "Retry ownership",
+      "nodes": [
+        {
+          "id": "caller",
+          "label": "Caller",
+          "kind": "existing"
+        },
+        {
+          "id": "retry",
+          "label": "Retry budget",
+          "kind": "changed",
+          "target": "finding-retry-budget"
+        },
+        {
+          "id": "backend",
+          "label": "Backend",
+          "kind": "external"
+        }
+      ],
+      "edges": [
+        {
+          "from": "caller",
+          "to": "retry",
+          "label": "Attempt count and limit"
+        },
+        {
+          "from": "retry",
+          "to": "backend",
+          "label": "Request",
+          "target": "finding-retry-budget"
+        }
+      ]
+    }
+  ],
+  "summary": "Synthetic example demonstrating a review finding and its supporting diagram. This is not a review of a real pull request."
+}
