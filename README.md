@@ -7,6 +7,9 @@ Agent skills for explaining code changes with interactive diagrams and reviewing
 
 The generated HTML contains its scripts and assets and opens offline in a browser. Creating a page does not upload it or publish anything to a pull request. Review conclusions come from the agent and its evidence; the renderer validates the specification and builds the page.
 
+Example screenshot: <img width="1641" height="905" alt="image" src="https://github.com/user-attachments/assets/b1891907-9c96-4985-8199-c8ff55484844" />
+
+
 ## Install the skills
 
 Use Python 3.10 or newer. From this checkout, install both skills for your agent:
