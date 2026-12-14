@@ -847,3 +847,38 @@ def test_visualizations_reject_malformed_graph_collections(field, value):
     spec["diagrams"][0][field] = value
     with pytest.raises(renderer.ReviewError, match=field):
         renderer.validate_spec(spec)
+
+
+@pytest.mark.parametrize("commands", ["", " ", [], {}, False, 42, None])
+def test_git_commands_rejects_unusable_input(commands):
+    spec = base_spec()
+    spec["git_commands"] = commands
+    with pytest.raises(renderer.ReviewError, match="git_commands"):
+        renderer.validate_spec(spec, text_diff())
+
+
+def test_git_commands_preserves_literal_shell_and_html(tmp_path, monkeypatch):
+    spec = base_spec()
+    commands = "git add -- 'src/odd file.py'\ngit commit -s -m 'fix: preserve </script> and $(text)'\n"
+    spec["git_commands"] = commands
+    html = render_review(tmp_path, monkeypatch, spec, "diff --git a/example.py b/example.py\n@@ -0,0 +1 @@\n+new_call()\n")
+    payload, _ = json.JSONDecoder().raw_decode(html.split("const DATA=", 1)[1])
+    assert payload["git_commands"] == commands
+    assert commands not in html
+    assert 'href="#findings-overview">Findings</a>' not in html
+    assert 'id="source-link"' in html
+
+
+@pytest.mark.parametrize("reserved", ["git-handoff", "git-commands-text", "copy-git-commands", "git-copy-status"])
+def test_git_command_ids_cannot_be_reused(reserved):
+    spec = base_spec()
+    spec["findings"][0]["id"] = reserved
+    with pytest.raises(renderer.ReviewError, match=reserved):
+        renderer.validate_spec(spec, text_diff())
+
+
+def test_visualization_rejects_git_commands():
+    spec = visualization_spec()
+    spec["git_commands"] = "git status --short"
+    with pytest.raises(renderer.ReviewError, match="git_commands is not supported"):
+        renderer.validate_spec(spec)

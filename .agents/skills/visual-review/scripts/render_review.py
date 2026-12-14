@@ -732,6 +732,10 @@ def validate_spec(
             if spec.get(field):
                 raise ReviewError(f"{field} must be empty in visualizations mode")
     require_string(spec.get("title"), "title")
+    if "git_commands" in spec:
+        require_string(spec["git_commands"], "git_commands")
+        if standalone:
+            raise ReviewError("git_commands is not supported in visualizations mode")
     description = spec.get("mr_description")
     if description is not None:
         if not isinstance(description, dict):
@@ -787,8 +791,13 @@ def validate_spec(
         "review-tabs",
         "review-tab",
         "description-tab",
+        "validation-details",
         "review-panel",
         "mr-description-panel",
+        "git-handoff",
+        "git-commands-text",
+        "copy-git-commands",
+        "git-copy-status",
         "description-copy-status",
         "copy-description-title",
         "copy-description-markdown",

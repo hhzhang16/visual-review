@@ -63,6 +63,8 @@
     @media(max-width:1250px){.diff-body{grid-template-columns:minmax(0,1fr) 240px}}
     @media(max-width:980px){.layout{grid-template-columns:1fr;padding:14px}aside{position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}.flow-steps{grid-template-columns:1fr 1fr}.scope-grid,.manifest-grid{grid-template-columns:1fr}.annotation{margin-left:18px}.diff-body{grid-template-columns:1fr}.block-rail{display:none}}
     @media(max-width:640px){.topbar-inner{padding:10px 12px}.subtitle,.top-actions{display:none}aside{grid-template-columns:1fr}.finding-overview{grid-template-columns:1fr}.flow-steps{grid-template-columns:1fr}.flow-step::after{display:none}.diff-grid{grid-template-columns:44px 44px minmax(0,1fr)}.annotation{margin:8px;grid-template-columns:1fr}}
+    .git-handoff{padding:18px;margin-top:20px}.git-handoff>summary{cursor:pointer;font-weight:600}.git-handoff pre{overflow-x:auto;padding:14px;background:var(--code-bg);border:1px solid var(--border);border-radius:6px;white-space:pre}
+    .validation-details{margin-top:12px}.validation-details>summary{cursor:pointer;font-size:13px;font-weight:600}.validation-details>p{font-size:13px;white-space:pre-wrap}
     [hidden]{display:none!important}
     .review-tabs{display:flex;gap:8px;max-width:1640px;margin:0 auto;padding:12px 24px 0}
     .review-tab{appearance:none;padding:8px 14px;border:1px solid var(--border);border-radius:7px;background:var(--canvas);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
@@ -89,7 +91,7 @@
   </style>
 </head>
 <body>
-  <header class="topbar"><div class="topbar-inner"><div class="pr-mark">PR</div><div><div class="title-row"><h1 id="title"></h1><span class="smell-summary none" id="smell-summary" role="img" tabindex="0" aria-label="Code quality: no smells flagged">☁</span><span class="score-badge" id="correctness-score" tabindex="0"></span><span class="score-badge" id="risk-score" tabindex="0"></span></div><div class="subtitle" id="subtitle"></div></div><div class="top-actions"><a class="button" href="#findings-overview">Findings</a><a class="button" href="#diagrams">Architecture</a><a class="button" href="#scope-visual-review">Scope</a><a class="button" href="#code-diff">Diff</a><a class="button" href="#file-map">File Map</a><a class="button" id="source-link" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header>
+  <header class="topbar"><div class="topbar-inner"><div class="pr-mark">PR</div><div><div class="title-row"><h1 id="title"></h1><span class="smell-summary none" id="smell-summary" role="img" tabindex="0" aria-label="Code quality: no smells flagged">☁</span><span class="score-badge" id="correctness-score" tabindex="0"></span><span class="score-badge" id="risk-score" tabindex="0"></span></div><div class="subtitle" id="subtitle"></div></div><div class="top-actions"><a class="button" id="source-link" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header>
   <div class="metric-tooltip" id="metric-tooltip" role="tooltip" hidden></div>
   <nav class="review-tabs" id="review-tabs" role="tablist" aria-label="Review content" hidden>
     <button class="review-tab" id="review-tab" type="button" role="tab" aria-controls="review-panel" aria-selected="true">Review</button>
@@ -98,13 +100,12 @@
   <div class="layout" id="review-panel" role="tabpanel" aria-labelledby="review-tab">
     <aside>
       <section class="panel"><div class="panel-title">Review status</div><div class="panel-body stat-grid" id="stats"></div></section>
-      <section class="panel"><div class="panel-title">Review heat & smell</div><div class="panel-body heat-legend"><div class="heat-key high"><div><strong>Must inspect</strong><span>Red · correctness or risk</span></div></div><div class="heat-key medium"><div><strong>Worth a look</strong><span>Yellow · meaningful behavior</span></div></div><div class="heat-key low"><div><strong>Routine</strong><span>Green · mechanical or generated</span></div></div><div class="smell-legend"><span><b class="smell-cloud high">☁</b> high quality debt</span><span><b class="smell-cloud medium">☁</b> refactoring concern</span><span><b class="smell-cloud none">☁</b> clean aggregate</span><span>Smell is code quality only, never correctness.</span></div></div></section>
       <section class="panel"><div class="panel-title">Findings</div><nav class="panel-body nav" id="findings-nav"></nav></section>
       <section class="panel"><div class="panel-title">Changed files</div><nav class="panel-body nav" id="file-nav"></nav></section>
-      <section class="panel" id="file-map"><div class="panel-title">10,000-ft file map</div><div class="panel-body minimap" id="map-root"></div></section>
+      <section class="panel" id="file-map" hidden><div class="panel-title">10,000-ft file map</div><div class="panel-body minimap" id="map-root"></div></section>
     </aside>
     <main>
-      <section class="panel summary" id="review-summary"><h2 id="status"></h2><p id="summary"></p><p><small id="validation-note"></small></p></section>
+      <section class="panel summary" id="review-summary"><h2 id="status"></h2><p id="summary"></p><details class="validation-details" id="validation-details" hidden><summary>Validation details</summary><p id="validation-note"></p></details></section>
       <section class="panel section-panel" id="findings-overview"><header class="section-head"><h2>Findings</h2><p>Defects and risks found in changed code. Each item links to its inline diff annotation.</p><div class="severity-legend"><span>P0 · blocker</span><span>P1 · high</span><span>P2 · medium</span><span>P3 · low</span><span>note · context</span></div></header><div class="findings-list" id="findings-overview-root"></div></section>
       <section id="diagrams"><header class="section-head"><h2>PR-wide architecture</h2><p>The global information-flow component map. Finding-specific diagrams are attached to their findings.</p></header>
         <nav class="architecture-tabs" id="architecture-tabs" role="tablist" aria-label="Architecture views" hidden>
@@ -123,6 +124,13 @@
       <section id="logical-flows"><header class="section-head"><h2>Logical flows</h2><p>Causal paths that explain multi-location findings, not additional findings.</p></header><div id="flows-root"></div></section>
       <section class="diff-workspace" id="code-diff"><header class="diff-view-head"><div class="diff-view-title"><h2>Code diff</h2><p id="diff-view-summary"></p></div><div class="diff-tabs" id="diff-tabs" role="tablist" aria-label="Code diff views"></div></header><section class="panel diff-view-references" id="diff-view-references" hidden></section><div id="diff-root"></div></section>
       <section class="panel references" id="references"><h2>Reference code</h2><p>Focused context behind the annotations and logical flows.</p><div id="references-root"></div></section>
+      <details class="panel git-handoff" id="git-handoff" hidden>
+        <summary>Commit and push</summary>
+        <p>Run these commands yourself in the reviewed checkout. Check the current branch, staged files and diff first; these commands reflect the review snapshot.</p>
+        <button class="button" type="button" id="copy-git-commands">Copy commands</button>
+        <span class="copy-status" id="git-copy-status" role="status" aria-live="polite"></span>
+        <pre><code id="git-commands-text" tabindex="0" aria-label="Commit and push commands"></code></pre>
+      </details>
       <footer id="footer"></footer>
     </main>
   </div>
@@ -181,6 +189,17 @@
       flushParagraph();if(fence)flushCode();
     }
     const description=DATA.mr_description;
+    if(DATA.git_commands){
+      const card=document.getElementById("git-handoff"),code=document.getElementById("git-commands-text"),status=document.getElementById("git-copy-status");
+      code.textContent=DATA.git_commands;
+      if(description)document.getElementById("mr-description-panel").append(card);
+      else document.getElementById("review-summary").after(card);
+      card.hidden=false;
+      document.getElementById("copy-git-commands").addEventListener("click",async()=>{
+        try{await navigator.clipboard.writeText(DATA.git_commands);status.textContent="Commands copied"}
+        catch{const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);code.focus();status.textContent="Commands selected. Copy them with your keyboard."}
+      });
+    }
     function setReviewPane(name) {
       const showDescription=Boolean(description)&&name==="description";
       document.getElementById("review-panel").hidden=showDescription;
@@ -255,7 +274,7 @@
     const attachment=(label,count,body,cls="")=>count?`<details class="finding-attachment ${esc(cls)}"><summary>${esc(label)} <span aria-hidden="true">(${count})</span></summary><div class="finding-attachment-body">${body}</div></details>`:"";
     const blocksForFile=(file,findingId="")=>codeBlocks.filter(x=>x.file===file.path&&(!findingId||arr(x.finding_ids).includes(findingId))).sort((a,b)=>a.start_line-b.start_line);
     const rowHeat=(file,row)=>codeBlocks.filter(x=>x.file===file.path&&((x.side==="new"&&row.newLine!=null&&row.newLine>=x.start_line&&row.newLine<=x.end_line)||(x.side==="old"&&row.oldLine!=null&&row.oldLine>=x.start_line&&row.oldLine<=x.end_line))).sort((a,b)=>heatRank[b.heat]-heatRank[a.heat])[0]?.heat||"";
-    document.title=DATA.title||"Visual Review";document.getElementById("title").textContent=DATA.title||"Visual Review";document.getElementById("subtitle").textContent=DATA.subtitle||"";document.getElementById("status").textContent=DATA.status||`${findings.length} findings`;document.getElementById("summary").innerHTML=fmt(DATA.summary||"");document.getElementById("validation-note").textContent=DATA.validation_note||"";document.getElementById("footer").textContent=`Generated visual review${DATA.revision?` · revision ${DATA.revision}`:""}`;
+    document.title=DATA.title||"Visual Review";document.getElementById("title").textContent=DATA.title||"Visual Review";document.getElementById("subtitle").textContent=DATA.subtitle||"";document.getElementById("status").textContent=DATA.status||`${findings.length} findings`;document.getElementById("summary").innerHTML=fmt(DATA.summary||"");document.getElementById("validation-note").textContent=DATA.validation_note||"";document.getElementById("validation-details").hidden=!String(DATA.validation_note||"").trim();document.getElementById("footer").textContent=`Generated visual review${DATA.revision?` · revision ${DATA.revision}`:""}`;
     if(standalone){
       document.body.classList.add("visualizations-mode");
       document.querySelector(".pr-mark").textContent="Viz";
@@ -318,6 +337,7 @@
     }
     const manifestCard=manifest=>`<article class="manifest-card" id="${esc(manifest.id)}"><header class="manifest-head"><h3>${esc(manifest.title)}<span class="manifest-language">${esc(manifest.language||"yaml")}</span></h3><p>${fmt(manifest.description||"")}</p></header><pre><code>${esc(manifest.code||"")}</code></pre></article>`;
     const globalManifests=unassigned(DATA.manifests);document.getElementById("manifests-root").innerHTML=globalManifests.map(manifestCard).join("");if(!globalManifests.length)document.getElementById("manifests").style.display="none";
+    document.getElementById("file-map").hidden=!arr(DATA.file_map).length;
     document.getElementById("map-root").innerHTML=arr(DATA.file_map).map(x=>`<div class="map-file"><div class="map-label"><strong>${esc(x.path)}</strong>${esc(x.label||"")}</div><div class="map-track ${x.total_lines>1000?"tall":""}">${arr(x.markers).map(m=>`<a class="map-marker ${esc(m.kind||"relevant")}" style="top:${Math.min(98,Math.max(1,Number(m.line)/Number(x.total_lines)*100))}%" href="#${esc(m.target)}" title="${esc(`${m.line} · ${m.label||""}`)}"></a>`).join("")}</div></div>`).join("");
     const referenceAnnotation=x=>`<span class="reference-annotation"><span class="reference-annotation-icon" aria-hidden="true">i</span><span class="reference-annotation-body"><strong>Reference note</strong><span>${fmt(x.summary)}</span>${x.back_target?`<a class="reference-annotation-link" href="#${esc(x.back_target)}">↩ Back to related review item</a>`:""}</span></span>`;
     const referenceCode=x=>{const highlighted=new Set(arr(x.highlight_lines).map(Number)),annotationLine=Math.max(...highlighted);return String(x.code||"").split("\n").map((line,index)=>`<span class="reference-line${highlighted.has(index+1)?" is-highlighted":""}">${esc(line)||" "}</span>${index+1===annotationLine?referenceAnnotation(x):""}`).join("")};

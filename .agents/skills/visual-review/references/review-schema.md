@@ -102,6 +102,20 @@ Add the optional `mr_description` object when preparing an MR/PR description wit
 
 `title` and `markdown` must be nonempty strings. `repository` and `template_path` are optional nonempty strings. The preview supports common headings, lists, checkboxes, code fences and links. Relative repository links display their labels without inventing a hosted destination for unpublished files. Other Markdown remains readable as text. **Copy Markdown** uses the original body, including its line endings. The **Markdown** text box provides a manual-copy fallback and uses the browser's normal display line endings. Raw HTML is not executed. The title has a separate copy button. Copying never opens or updates a remote MR/PR. Omitting the object preserves the existing review-only page.
 
+## Commit and push commands
+
+Reviews may include an optional nonempty `git_commands` string containing a complete shell command block for the user to inspect, copy and run. The collapsed **Commit and push** card appears below the MR description, or below the review summary if no description is supplied. It is omitted for older specifications and is not supported in visualization mode. Commands display as literal text and are never executed by the page. Clipboard failures leave the commands selected for manual copying.
+
+Only include commands when implementation, required reviews and validation have passed and the inspected working tree supports publication. Omit the field for unresolved findings, missing required validation, or unknown branch/file state. Inspect staged changes as well as unstaged and untracked files; do not supply a commit command that would include unrelated staged work. Use the verified branch and remote, explicit intended file paths with `git add --`, and a signed Conventional Commit with `git commit -s`. Quote every shell argument as needed. Never use broad staging, force pushes, automatic commits or automatic publication. Include `git status --short --branch` and `git diff --check` before staging, and `git diff --cached` before committing. State the checkout directory and any task-specific prerequisites in shell comments. The block is a snapshot, so the user must check current state before running it. Do not guess commands for a supplied patch or a remote review without a verified local checkout.
+
+For example, after verifying a clean staging area and a ready local change:
+
+```json
+{
+  "git_commands": "# Run in the reviewed checkout.\ngit status --short --branch\ngit diff --check\ngit add -- src/retry.py tests/test_retry.py\ngit diff --cached\ngit commit -s -m 'fix(retry): stop at the attempt limit'\ngit push -u origin hannahz/retry-limit"
+}
+```
+
 ## Findings
 
 Every finding must point to a line present in the unified diff.
@@ -415,3 +429,7 @@ The renderer derives additions, deletions, changed files, diff line anchors, and
 - code blocks with invalid ranges or unsupported heat or smell levels;
 - links to unknown spec IDs;
 - unsupported severities, sides, marker kinds, or test tones.
+
+## Summary and validation details
+
+Keep `status` and `summary` concise: state the verdict and the behavior or remaining issue the reviewer needs to understand. Put test results, skipped checks and review-process evidence in `validation_note`. The page preserves this text inside a closed **Validation details** dropdown and hides the dropdown when the note is empty. Keep material validation limits in the safe-to-merge assessment and any relevant findings as well. Heat and smell explanations belong in the existing tooltips rather than a separate legend panel.
